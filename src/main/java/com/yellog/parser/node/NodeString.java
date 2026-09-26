@@ -4,17 +4,17 @@ public class NodeString extends Node {
 
     public String value;
 
-    public NodeString(Node parent, String value, int originalPosition) {
-        super(parent, null, null, originalPosition);
+    public NodeString(String value, int originalPosition) {
+        super(null, null, originalPosition);
         this.value = value;
     }
 
-    public NodeString(Node parent, String value) {
-        this(parent, value, 0);
+    public NodeString(String value) {
+        this(value, 0);
     }
 
     @Override
-    public String toString() {
+    public String toString(String sp) {
         return "NodeString{'" + value + '\'' + '}';
     }
 

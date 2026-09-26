@@ -2,7 +2,17 @@ package com.yellog;
 
 import com.yellog.lexer.Lexer;
 import com.yellog.parser.Parser;
-import com.yellog.parser.node.*;
+import com.yellog.parser.node.Node;
+import com.yellog.parser.node.NodeChunks;
+import com.yellog.parser.node.NodeConstant;
+import com.yellog.parser.node.NodeLM;
+import com.yellog.parser.node.NodeLink;
+import com.yellog.parser.node.NodeLinkFunction;
+import com.yellog.parser.node.NodeQuoted;
+import com.yellog.parser.node.NodeSimpleFunction;
+import com.yellog.parser.node.NodeStorage;
+import com.yellog.parser.node.NodeStorageFunction;
+import com.yellog.parser.node.NodeString;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,7 +72,7 @@ public class Evaluator {
 
         List<NodeStorage> pars = new ArrayList<>(params);
 
-        addParam(pars, new NodeStorage(null, nq.param.leftNode, new NodeConstant(null, param + inc)));
+        addParam(pars, new NodeStorage(nq.param.leftNode, new NodeConstant(param + inc)));
 
         Returner<Double> rp = evaluate(nq.leftNode, params);
         Returner<Double> rpi = evaluate(nq.leftNode, pars);
@@ -86,7 +96,7 @@ public class Evaluator {
         return new Returner<>(Returner.Status.EVALUATOR, node + ": Chunk error");
     }
 
-    private static Returner<Boolean> isApprove(NodeChunks.Chunk chunk, double d, List<NodeStorage> params) {
+    public static Returner<Boolean> isApprove(NodeChunks.Chunk chunk, double d, List<NodeStorage> params) {
         for (int i = 0; i < chunk.dimensions.size() - 2; i += 2) if (chunk.dimensions.get(i+1) instanceof NodeChunks.DimensionAO dao) {
             Returner<Boolean> r1 = isApprove(chunk.dimensions.get(i), d, params);
             Returner<Boolean> r2 = isApprove(chunk.dimensions.get(i+2), d, params);
@@ -103,6 +113,8 @@ public class Evaluator {
             return new Returner<>(false);
 
         }
+        if (chunk.dimensions.size() == 1 && chunk.dimensions.get(0) instanceof NodeChunks.NodeChunkLM nclm)
+            return isApprove(nclm, params);
         return new Returner<>(true);
     }
 
@@ -153,21 +165,22 @@ public class Evaluator {
 
     private static Returner<Double> evalLink(NodeLink node, List<NodeStorage> params) {
         Logger.evaluator.evalLink.count++;
-        for (NodeStorage storage : params) if (storage.leftNode.equals(node.leftNode)) {
-            if (storage instanceof NodeStorageFunction nsf && node instanceof NodeLinkFunction nlf) {
-                if (nsf.params.size() != nlf.params.size()) continue;
-                List<NodeStorage> pars = new ArrayList<>(params);
-                double d = 0;
-                for (int i = 0; i < nsf.params.size(); i++) {
-                    Returner<Double> r = evaluate(nlf.params.get(i), params);
-                    if (r.status != OK) return r;
-                    d = r.value;
-                    addParam(pars, new NodeStorage(null, nsf.params.get(i).leftNode, new NodeConstant(null, d)));
+        for (NodeStorage storage : params)
+            if (storage.leftNode.equals(node.leftNode)) {
+                if (storage instanceof NodeStorageFunction nsf && node instanceof NodeLinkFunction nlf) {
+                    if (nsf.params.size() != nlf.params.size()) continue;
+                    List<NodeStorage> pars = new ArrayList<>(params);
+                    double d = 0;
+                    for (int i = 0; i < nsf.params.size(); i++) {
+                        Returner<Double> r = evaluate(nlf.params.get(i), params);
+                        if (r.status != OK) return r;
+                        d = r.value;
+                        addParam(pars, new NodeStorage(nsf.params.get(i).leftNode, new NodeConstant(d)));
+                    }
+                    return evalChunks(nsf.right, d, pars);
                 }
-                return evalChunks(nsf.right, d, pars);
+                else if (!(storage instanceof NodeStorageFunction) && !(node instanceof NodeLinkFunction)) return evaluate(storage.rightNode, params);
             }
-            return evaluate(storage.rightNode, params);
-        }
         if (node instanceof NodeLinkFunction nlf) return evalComplex(nlf, params);
         return new Returner<>(Returner.Status.EVALUATOR, node.leftNode + ": Unknown");
     }
@@ -219,14 +232,14 @@ public class Evaluator {
                 double b = r2.value;
                 double d = 0;
                 List<NodeStorage> pars = new ArrayList<>(params);
-                addParam(pars, new NodeStorage(null, nl.leftNode, null));
+                addParam(pars, new NodeStorage(nl.leftNode, null));
 
                 if (node.params.size() == 5) {
                     Returner<Double> r3 = evaluate(node.params.get(4), params);
                     if (r3.status != OK) return r3;
                     double c = r3.value;
                     for (double i = a; i < b; i += c) {
-                        pars.set(pars.size() - 1, new NodeStorage(null, nl.leftNode, new NodeConstant(null, i)));
+                        pars.set(pars.size() - 1, new NodeStorage(nl.leftNode, new NodeConstant(i)));
                         Returner<Double> r4 = evaluate(node.params.get(0), pars);
                         if (r4.status != OK) return r4;
                         d += r4.value;
@@ -237,7 +250,7 @@ public class Evaluator {
 
                 int ai = (int) a, bi = (int) b;
                 for (int i = ai; i < bi; i++) {
-                    pars.set(pars.size()-1, new NodeStorage(null, nl.leftNode, new NodeConstant(null, i)));
+                    pars.set(pars.size() - 1, new NodeStorage(nl.leftNode, new NodeConstant(i)));
                     Returner<Double> r4 = evaluate(node.params.get(0), pars);
                     if (r4.status != OK) return r4;
                     d += r4.value;

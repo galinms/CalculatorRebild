@@ -9,19 +9,22 @@ public class NodeStorageFunction extends NodeStorage {
 
     public NodeChunks right;
 
-    public NodeStorageFunction(Node parent, NodeString name, NodeChunks rightNode, List<NodeLink> params, int i) {
-        super(parent, name, null, i);
+    public NodeStorageFunction(NodeString name, NodeChunks rightNode, List<NodeLink> params, int i) {
+        super(name, null, i);
         this.params = new ArrayList<>(params);
         this.right = rightNode;
+
+        assignParent(right);
+        assignParent(this.params);
+
     }
 
     @Override
-    public String toString() {
+    public String toString(String sp) {
         return "NodeStorageFunction{" +
-                "name='" + leftNode + '\'' +
-                ", right=" + right +
-                ", params=" + params +
-                ", originalPosition=" + originalPosition +
+                "\n" + sp + "name='" + leftNode.toString(sp + " ") + '\'' +
+                ",\n" + sp + "right=" + right.toString(sp + " ") +
+                ",\n" + sp + "params=" + listToString(params) +
                 '}';
     }
 }

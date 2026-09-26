@@ -1,24 +1,28 @@
 package com.yellog.parser.node;
 
+import java.util.List;
+
 public class NodeConstant extends Node {
 
     public double constant;
 
-    public NodeConstant(Node parent, double constant) {
-        super(parent, null, null);
+    public NodeConstant(double constant) {
+        super(null, null);
         this.constant = constant;
     }
 
-    public NodeConstant(Node parent, double constant, int i) {
-        super(parent, null, null, i);
+    public NodeConstant(double constant, int i) {
+        super(null, null, i);
         this.constant = constant;
     }
 
     @Override
-    public String toString() {
-        return "NodeConstant(" + (parent != null) + "){" +
-                "constant=" + constant +
-                ", originalPosition=" + originalPosition +
-                '}';
+    public void calculate(List<NodeStorage> params) {
+        this.result = constant;
+    }
+
+    @Override
+    public String toString(String sp) {
+        return "NodeConstant(" + (parent != null) + ") {" + constant + '}';
     }
 }

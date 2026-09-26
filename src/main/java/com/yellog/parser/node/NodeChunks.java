@@ -1,7 +1,13 @@
 package com.yellog.parser.node;
 
+import com.yellog.Evaluator;
+import com.yellog.Main;
+import com.yellog.Returner;
+
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.yellog.Returner.Status.OK;
 
 public class NodeChunks extends Node {
 
@@ -14,18 +20,28 @@ public class NodeChunks extends Node {
         this.globalChunk = globalChunk;
     }
 
-    public NodeChunks(List<Chunk> chunks, Chunk globalChunk, int i) {
-        super(null, null, i);
-        this.chunks = new ArrayList<>(chunks);
-        this.globalChunk = globalChunk;
+    @Override
+    public void calculate(List<NodeStorage> params) {
+        if (chunks.isEmpty()) {
+            result = Main.ev(globalChunk.node, params);
+            return;
+        }
+        for (NodeChunks.Chunk chunk : chunks) {
+            Returner<Boolean> r = Evaluator.isApprove(chunk, 1, params);
+            if (r.status != OK) return;
+            if (r.value) {
+                result = Main.ev(chunk.node, params);
+                return;
+            }
+        }
+        if (globalChunk != null) result = Main.ev(globalChunk.node, params);
     }
 
     @Override
-    public String toString() {
+    public String toString(String sp) {
         return "NodeChunks{" +
-                "chunks=" + chunks +
-                ", globalChunk=" + globalChunk +
-                ", originalPosition=" + originalPosition +
+                "\n" + sp + "chunks=" + chunks +
+                ",\n" + sp + "globalChunk=" + globalChunk +
                 '}';
     }
 
@@ -43,7 +59,7 @@ public class NodeChunks extends Node {
         public String toString() {
             return "Chunk{" +
                     "dimensions=" + dimensions +
-                    ", node=" + node +
+                    ", node=" + node.toString("") +
                     '}';
         }
 
@@ -68,7 +84,7 @@ public class NodeChunks extends Node {
         @Override
         public String toString() {
             return "Dimension{" +
-                    "node=" + node +
+                    "node=" + node.toString("") +
                     ", left=" + left +
                     ", right=" + right +
                     '}';
@@ -107,7 +123,7 @@ public class NodeChunks extends Node {
         @Override
         public String toString() {
             return "NodeChunkLM{" +
-                    "nodes=" + nodes +
+                    "nodes=" + Node.listToString(nodes) +
                     '}';
         }
     }
@@ -125,7 +141,7 @@ public class NodeChunks extends Node {
         @Override
         public String toString() {
             return "Front{" +
-                    "node=" + node +
+                    "node=" + node.toString("") +
                     ", isStrict=" + isStrict +
                     '}';
         }

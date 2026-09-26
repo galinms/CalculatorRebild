@@ -4,23 +4,20 @@ public class NodeLM extends Node {
 
     public Sign sign;
 
-    public NodeLM(Node parent, String str, boolean isStrict, int i) {
-        super(parent, null, null, i);
+    public NodeLM(String str, boolean isStrict, int i) {
+        super(null, null, i);
         this.sign = Sign.getSign(str, isStrict);
     }
 
     @Override
-    public String toString() {
-        return "NodeLM{" +
-                "sign=" + sign +
-                ", originalPosition=" + originalPosition +
-                '}';
+    public String toString(String sp) {
+        return "NodeLM{" + sign + '}';
     }
 
     public enum Sign {
         LESS("<="), LESS_S("<"), MORE(">="), MORE_S(">");
 
-        public String value;
+        public final String value;
 
         Sign(String value) {
             this.value = value;

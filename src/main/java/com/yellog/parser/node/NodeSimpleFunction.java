@@ -3,27 +3,41 @@ package com.yellog.parser.node;
 import com.yellog.lexer.Token;
 import com.yellog.lexer.TokenType;
 
+import java.util.List;
+
 public class NodeSimpleFunction extends Node {
 
     public FunctionType type;
 
-    public NodeSimpleFunction(Node parent, Node left, Node right, Token token, int i) {
-        this(parent, left, right, FunctionType.getType(token.type), i);
+    public NodeSimpleFunction(Node left, Node right, Token token, int i) {
+        this(left, right, FunctionType.getType(token.type), i);
     }
 
-    public NodeSimpleFunction(Node parent, Node left, Node right, FunctionType type, int i) {
-        super(parent, left, right, i);
+    public NodeSimpleFunction(Node left, Node right, FunctionType type, int i) {
+        super(left, right, i);
         this.type = type;
     }
 
     @Override
-    public String toString() {
-        return "NodeSimpleFunction(" + (parent != null) + "){" +
-                "type=" + type +
-                ", leftNode=" + leftNode +
-                ", rightNode=" + rightNode +
-                ", originalPosition=" + originalPosition +
-                '}';
+    public void calculate(List<NodeStorage> params) {
+        result = switch (type) {
+            case PLUS -> leftNode.result + rightNode.result;
+            case MINUS -> leftNode.result - rightNode.result;
+            case MULTIPLY -> leftNode.result * rightNode.result;
+            case DIVIDE -> leftNode.result / rightNode.result;
+            case PERCENT -> leftNode.result % rightNode.result;
+            case POW -> Math.pow(leftNode.result, rightNode.result);
+            case QUOTE -> 0;
+        };
+    }
+
+    @Override
+    public String toString(String sp) {
+        return "NodeSimpleFunction(" + (parent != null) + ") {" +
+                "\n" + sp + "type = " + type +
+                ",\n" + sp + "leftNode = " + leftNode.toString(sp + " ") +
+                ",\n" + sp + "rightNode = " + rightNode.toString(sp + " ") +
+                "\n" + sp + "}";
     }
 
     public enum FunctionType {
