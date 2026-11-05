@@ -1,7 +1,6 @@
 package com.yellog.parser.node;
 
 import com.yellog.Evaluator;
-import com.yellog.Main;
 import com.yellog.Returner;
 
 import java.util.ArrayList;
@@ -22,19 +21,27 @@ public class NodeChunks extends Node {
 
     @Override
     public void calculate(List<NodeStorage> params) {
+
+        if (this.rightNode != null) {
+            this.result = this.rightNode.result;
+            this.rightNode = null;
+            this.isChecked = true;
+            return;
+        }
+
         if (chunks.isEmpty()) {
-            result = Main.ev(globalChunk.node, params);
+            this.rightNode = globalChunk.node;
             return;
         }
         for (NodeChunks.Chunk chunk : chunks) {
             Returner<Boolean> r = Evaluator.isApprove(chunk, 1, params);
             if (r.status != OK) return;
             if (r.value) {
-                result = Main.ev(chunk.node, params);
+                this.rightNode = chunk.node;
                 return;
             }
         }
-        if (globalChunk != null) result = Main.ev(globalChunk.node, params);
+        if (globalChunk != null) this.rightNode = globalChunk.node;
     }
 
     @Override

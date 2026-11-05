@@ -7,6 +7,7 @@ public class NodeString extends Node {
     public NodeString(String value, int originalPosition) {
         super(null, null, originalPosition);
         this.value = value;
+        isChecked = true;
     }
 
     public NodeString(String value) {

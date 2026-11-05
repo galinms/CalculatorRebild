@@ -19,10 +19,11 @@ public class NodeConstant extends Node {
     @Override
     public void calculate(List<NodeStorage> params) {
         this.result = constant;
+        isChecked = true;
     }
 
     @Override
     public String toString(String sp) {
-        return "NodeConstant(" + (parent != null) + ") {" + constant + '}';
+        return "NodeConstant(" + (getParent() != null) + ") {" + constant + '}';
     }
 }

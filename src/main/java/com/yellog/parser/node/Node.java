@@ -4,7 +4,7 @@ import java.util.List;
 
 public class Node {
 
-    public Node parent = null;
+    private Node parent = null;
 
     public Node leftNode;
     public Node rightNode;
@@ -31,6 +31,16 @@ public class Node {
     public void calculate(List<NodeStorage> params) {
 
     }
+
+    public Node getParent() {
+        return parent;
+    }
+
+    public void setParent(Node parent) {
+        this.parent = parent;
+    }
+
+    public void removeParent() {}
 
     protected final void assignParent(Node node) {
         if (node != null) node.parent = this;

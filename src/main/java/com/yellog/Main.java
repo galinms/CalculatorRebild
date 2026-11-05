@@ -11,17 +11,27 @@ import java.util.Scanner;
 public class Main {
 
     public static void main(String[] args) {
-//        Parser p = new Parser(new Lexer("f(2 + 5); f(x, y) = [x+y: 1,9]&[x^2<=16] x^y, x*2"));
-        Parser p = new Parser(new Lexer("f(f); f = 10; f(x) = x^2; f(x) = x^3"));
+//        Parser p = new Parser(new Lexer("f(2, 7); f(x, y) = [x+y: 1,9]&[x^2<=16] x^y, x*2"));
+        Parser p = new Parser(new Lexer("f(2); f(x) = [x > 1] f(x-1)+x, 1"));
         p.parse();
 //        System.out.println(Node.listToString(p.params));
+//
+//        long time = System.nanoTime();
+//        for (int i = 0; i < 1; i++) ev(p);
+//        double t2 = ((System.nanoTime() - time)/1d/1000000);
+//        time = System.nanoTime();
+//        for (int i = 0; i < 1; i++) Evaluator.evaluate(p);
+//        double t1 = ((System.nanoTime() - time)/1d/1000000);
+//
+//        System.out.println(t1 + " | " + t2 + " | " + t1/t2);
 
-//        System.out.println(ev(p.parse(), p.params));
+
+        System.out.println(ev(p));
 
 //        Utils.printList(p.params);
 //        System.out.println(Returner.generateOriginalNode(p.parse()));
 //        System.out.println(Returner.generateOriginalNode(p.params.get(4)));
-        System.out.println(Evaluator.evaluate(p));
+//        System.out.println(Evaluator.evaluate(p));
         //Logger.print();
     }
 
@@ -33,28 +43,30 @@ public class Main {
         while (true) {
 
             if (isChecked(node.leftNode)) {
+                node.leftNode.setParent(node);
                 node = node.leftNode;
                 continue;
             }
             if (isChecked(node.rightNode)) {
+                node.rightNode.setParent(node);
                 node = node.rightNode;
                 continue;
             }
 
             node.calculate(params);
 
-            if (node.parent != null) {
-                node.isChecked = true;
-                node = node.parent;
+            if (!node.isChecked) continue;
+
+            if (node.getParent() != null) {
+                node.removeParent();
+                node = node.getParent();
                 continue;
             }
 
             break;
-
         }
 
         return node.result;
-
     }
 
     private static boolean isChecked(Node node) {

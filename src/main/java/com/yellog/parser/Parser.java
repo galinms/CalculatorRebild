@@ -247,7 +247,7 @@ public class Parser {
             if (token.type == TokenType.QUOTE) node = getQuotedNode(tokens);
             else {
                 Node n1 = new NodeSimpleFunction(null, parseByQueue(tokens.subList(i + 1, last), queue - 1), token, token.originalPosition);
-                n1.parent = node;
+                n1.setParent(node);
                 node.leftNode = n1;
             }
 
@@ -259,7 +259,7 @@ public class Parser {
         if (finalNode == null) return parseByQueue(tokens, queue - 1);
         if (node != null && node.leftNode == null) {
             Node n1 = parseByQueue(tokens.subList(0, last), queue - 1);
-            if (n1 != null) n1.parent = node;
+            if (n1 != null) n1.setParent(node);
             node.leftNode = n1;
         }
 

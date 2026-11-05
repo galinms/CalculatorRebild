@@ -1,7 +1,5 @@
 package com.yellog.parser.node;
 
-import com.yellog.Main;
-
 import java.util.List;
 
 public class NodeLink extends Node {
@@ -12,8 +10,14 @@ public class NodeLink extends Node {
 
     @Override
     public void calculate(List<NodeStorage> params) {
+        if (this.rightNode != null) {
+            this.result = rightNode.result;
+            this.rightNode = null;
+            isChecked = true;
+            return;
+        }
         for (NodeStorage ns : params) if (!(ns instanceof NodeStorageFunction) && ns.leftNode.equals(leftNode)) {
-            result = Main.ev(ns.rightNode, params);
+            this.rightNode = ns.rightNode;
             return;
         }
     }
